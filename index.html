@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一图看懂 PQSB 量子铭文 — 原理、铸造与防坑手册</title>
+  <style>
+    :root {
+      --bg: #F2F5FA;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFD;
+      --ink: #0F172A;
+      --ink-mid: #475569;
+      --ink-muted: #64748B;
+      --line: #DCE3EE;
+      --line-strong: #CBD5E1;
+      --vault: #1D4ED8;
+      --vault-deep: #1E3A8A;
+      --vault-soft: #EFF6FF;
+      --vault-border: #BFDBFE;
+      --btc: #D97706;
+      --btc-soft: #FFFBEB;
+      --btc-border: #FDE68A;
+      --ok: #059669;
+      --ok-soft: #ECFDF5;
+      --ok-border: #A7F3D0;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+      --mono: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(#CBD5E1 0.8px, transparent 0.8px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--vault); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: #EEF2F8;
+      color: #1E293B;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid #DCE3EE;
+    }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(242, 245, 250, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--vault);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a {
+      color: var(--ink-mid);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-links a:hover {
+      background: #E5ECF6;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-cta {
+      background: var(--ink);
+      color: #fff !important;
+      padding: 8px 14px !important;
+      border-radius: 10px !important;
+      font-size: 13.5px !important;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .nav-cta:hover {
+      background: var(--vault) !important;
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 46px 0 36px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--vault);
+      background: var(--vault-soft);
+      border: 1px solid var(--vault-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--vault);
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(30px, 4.2vw, 44px);
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      font-weight: 850;
+      color: var(--ink);
+    }
+    h1 .hl-blue { color: var(--vault); }
+    h1 .hl-btc { color: var(--btc); }
+    .hero-lead {
+      font-size: 17px;
+      color: var(--ink-mid);
+      margin: 0 0 22px;
+      max-width: 520px;
+    }
+    .tldr-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--btc);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+    }
+    .tldr-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--btc);
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tldr-box p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14.5px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: var(--sans);
+    }
+    .btn-primary {
+      background: var(--vault);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.22);
+    }
+    .btn-primary:hover {
+      background: var(--vault-deep);
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+    .btn-secondary:hover {
+      border-color: var(--vault);
+      color: var(--vault);
+      text-decoration: none;
+    }
+
+    /* Signature Interactive Vault Simulator */
+    .sim-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .sim-header {
+      padding: 14px 18px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sim-tabs {
+      display: inline-flex;
+      background: #E6ECF5;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+    }
+    .sim-tab {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-mid);
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: all 0.15s;
+    }
+    .sim-tab.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+    .sim-tab.active.is-pqsb { color: var(--vault); }
+    .sim-tab.active.is-normal { color: var(--danger); }
+
+    .sim-attack-btn {
+      border: 1px solid #FCA5A5;
+      background: #FEF2F2;
+      color: #B91C1C;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--sans);
+      transition: all 0.15s;
+    }
+    .sim-attack-btn:hover {
+      background: #DC2626;
+      color: #fff;
+      border-color: #DC2626;
+    }
+
+    .sim-stage {
+      padding: 18px 18px 14px;
+      position: relative;
+      background: linear-gradient(180deg, #FAFCFF 0%, #FFFFFF 100%);
+    }
+    .sim-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .sim-caption {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      transition: all 0.25s;
+    }
+    .sim-caption.state-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: #7F1D1D;
+    }
+    .sim-caption.state-ok {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: #064E3B;
+    }
+    .sim-caption strong { font-weight: 800; }
+
+    /* Beam animation */
+    @keyframes beamPulse {
+      0% { stroke-dashoffset: 160; opacity: 0.2; }
+      40% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    .beam-active {
+      stroke-dasharray: 160;
+      animation: beamPulse 0.7s ease-out forwards;
+    }
+    @keyframes shieldBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .shield-hit {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: shieldBounce 0.45s ease;
+    }
+
+    /* Section */
+    section {
+      padding: 46px 0;
+    }
+    .sec-head {
+      margin-bottom: 24px;
+    }
+    .sec-kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--vault);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      font-weight: 850;
+    }
+    .sec-desc {
+      margin: 0;
+      color: var(--ink-mid);
+      font-size: 15.5px;
+      max-width: 720px;
+    }
+
+    /* 3 Metaphor Cards */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .illus-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 148px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+    .card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-mid);
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      color: var(--ink-mid);
+    }
+    .pill-blue { background: var(--vault-soft); border-color: var(--vault-border); color: var(--vault); }
+    .pill-btc { background: var(--btc-soft); border-color: var(--btc-border); color: #B45309; }
+    .pill-ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .pill-danger { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+
+    /* Asset Type Clarifier Strip */
+    .clarifier {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      margin-bottom: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .clar-col {
+      padding: 14px 16px;
+      border-radius: 14px;
+    }
+    .clar-no {
+      background: #FFF5F5;
+      border: 1px solid #FED7D7;
+    }
+    .clar-yes {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+    }
+    .clar-col h4 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .clar-col p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-mid);
+    }
+
+    /* 6-Step Minting Guide */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+    .step-card.is-highlight {
+      border-color: var(--vault-border);
+      box-shadow: 0 8px 24px -12px rgba(29, 78, 216, 0.2);
+    }
+    .step-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--vault);
+      color: #fff;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .step-card.is-btc .step-num { background: var(--btc); }
+    .step-card.is-ok .step-num { background: var(--ok); }
+    .step-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .step-mock {
+      background: #0F172A;
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #E2E8F0;
+      font-size: 12.5px;
+      border: 1px solid #1E293B;
+    }
+    .step-body {
+      font-size: 14.5px;
+      color: var(--ink-mid);
+      margin: 0;
+    }
+    .step-tip {
+      margin-top: auto;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface-soft);
+      border: 1px dashed var(--line-strong);
+      color: var(--ink);
+    }
+    .step-tip.warn {
+      background: var(--btc-soft);
+      border-color: #F59E0B;
+      color: #92400E;
+    }
+
+    /* Interactive Calculator */
+    .calc-wrap {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 20px;
+    }
+    .postage-btns {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 10px 0 18px;
+    }
+    .p-btn {
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: all 0.15s;
+    }
+    .p-btn:hover { border-color: var(--vault); }
+    .p-btn.active {
+      border-color: var(--vault);
+      background: var(--vault-soft);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    .p-btn .p-val {
+      display: block;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+    .p-btn.active .p-val { color: var(--vault); }
+    .p-btn .p-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--vault);
+      cursor: pointer;
+      height: 6px;
+    }
+    .calc-result {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--ok-border);
+      background: var(--ok-soft);
+      transition: all 0.2s;
+    }
+    .calc-result.blocked {
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+    .calc-status {
+      font-size: 16px;
+      font-weight: 850;
+      margin-bottom: 6px;
+    }
+    .calc-result:not(.blocked) .calc-status { color: #065F46; }
+    .calc-result.blocked .calc-status { color: #991B1B; }
+    .calc-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .metric {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .metric-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: block;
+    }
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* Hardware speed card */
+    .hw-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .hw-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+    }
+    .hw-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .hw-time {
+      font-family: var(--mono);
+      font-weight: 800;
+      color: var(--vault);
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--vault);
+    }
+
+    /* Spend / Exit Flow & Command Builder */
+    .flow-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .cmd-builder {
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      border: 1px solid #1E293B;
+    }
+    .cmd-builder h3 {
+      margin: 0 0 4px;
+      color: #fff;
+      font-size: 17px;
+    }
+    .cmd-sub {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: #94A3B8;
+    }
+    .cmd-form {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: #94A3B8;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .field input {
+      width: 100%;
+      background: #1E293B;
+      border: 1px solid #334155;
+      color: #F8FAFC;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .field input:focus { border-color: #60A5FA; }
+    .cmd-out-wrap {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      position: relative;
+    }
+    .cmd-code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #93C5FD;
+      word-break: break-all;
+      white-space: pre-wrap;
+      margin: 0;
+      padding-right: 88px;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #1D4ED8;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--sans);
+    }
+    .copy-btn:hover { background: #2563EB; }
+    .cmd-check {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Risks Grid */
+    .risk-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .risk-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--danger);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .risk-card.is-warn { border-top-color: var(--btc); }
+    .risk-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .risk-card h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .risk-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-mid);
+    }
+    .risk-conseq {
+      margin-top: 10px !important;
+      font-size: 13px !important;
+      font-weight: 700;
+      color: #991B1B !important;
+      background: var(--danger-soft);
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+    .risk-card.is-warn .risk-conseq {
+      color: #92400E !important;
+      background: var(--btc-soft);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 24px;
+      padding: 28px 0 48px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .footer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid, .cards-3, .steps-grid, .calc-wrap, .flow-3, .risk-grid, .clarifier, .cmd-form {
+        grid-template-columns: 1fr;
+      }
+      .postage-btns {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">PQ</span>
+        <span>PQSB 量子铭文图解手册</span>
+      </div>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#what">是什么资产</a>
+        <a href="#how-it-works">机制图解</a>
+        <a href="#mint">6 步铸造</a>
+        <a href="#calculator">邮资计算器</a>
+        <a href="#unlock">怎么取出来卖</a>
+        <a href="#risks">6 大防坑红线</a>
+      </nav>
+      <a class="nav-cta" href="https://ord-dropz.xyz/tools/rare-sat" target="_blank" rel="noopener">去 Ord Dropz 体验 ↗</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero" id="what">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Espresso Systems PQSB × Ord Dropz 实操指南
+          </div>
+          <h1>
+            给比特币铭文穿上<br />
+            <span class="hl-blue">一次性抗量子</span><span class="hl-btc">保险箱</span>
+          </h1>
+          <p class="hero-lead">
+            忘掉晦涩的密码学术语。用 3 分钟图文看懂 <strong>@Ob1_Wan_Satoshi</strong> 提到的 PQSB 量子铭文到底是什么新资产玩法、怎么一步步铸造、以及哪些红线绝对不能碰。
+          </p>
+
+          <div class="tldr-box">
+            <div class="tldr-title">⚡ 一句话定性（先别搞错！）</div>
+            <p>
+              <strong>PQSB 不是发新币协议</strong>（不是 BRC-20 或 Runes）。它是把你上传的任意 Ordinals 铭文，在铸造那一刻直接放进一个<strong>不暴露钱包公钥的比特币 P2WSH 一次性密码箱</strong>里——无需比特币升级，今天就能在主网用。
+            </p>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#mint">直接看 6 步怎么铸造 ↓</a>
+            <a class="btn btn-secondary" href="#calculator">算算要留多少聪（Postage）</a>
+          </div>
+        </div>
+
+        <!-- SIGNATURE INTERACTIVE DIAGRAM -->
+        <div class="sim-card" aria-label="交互式保险箱对比图">
+          <div class="sim-header">
+            <div class="sim-tabs" role="tablist">
+              <button class="sim-tab is-normal" id="tabNormal" role="tab" aria-selected="false">普通铭文（玻璃箱）</button>
+              <button class="sim-tab is-pqsb active" id="tabPqsb" role="tab" aria-selected="true">PQSB 量子铭文</button>
+            </div>
+            <button class="sim-attack-btn" id="btnAttack">⚡ 模拟量子扫描</button>
+          </div>
+
+          <div class="sim-stage">
+            <svg class="sim-svg" viewBox="0 0 560 278" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Background Blueprint Grid inside SVG -->
+              <rect x="0" y="0" width="560" height="278" rx="12" fill="#F8FAFD" stroke="#E2E8F0"/>
+
+              <!-- Left: Quantum Computer Emitter -->
+              <g id="quantumSource">
+                <rect x="20" y="76" width="116" height="122" rx="14" fill="#1E293B" stroke="#334155" stroke-width="2"/>
+                <circle cx="78" cy="116" r="24" fill="#0F172A" stroke="#60A5FA" stroke-width="2"/>
+                <circle cx="78" cy="116" r="11" fill="#3B82F6" opacity="0.35"/>
+                <circle cx="78" cy="116" r="5" fill="#93C5FD"/>
+                <path d="M54 116 H102 M78 92 V140" stroke="#60A5FA" stroke-width="1.2" opacity="0.7"/>
+                <text x="78" y="162" text-anchor="middle" fill="#F8FAFC" font-size="12.5" font-weight="700">未来量子计算机</text>
+                <text x="78" y="180" text-anchor="middle" fill="#94A3B8" font-size="10.5">专破椭圆曲线公钥</text>
+              </g>
+
+              <!-- Attack Beam (toggled by JS) -->
+              <g id="beamGroup" opacity="0">
+                <path id="beamMain" d="M138 136 L278 136" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/>
+                <path id="beamReflectUp" d="M274 136 L210 64" stroke="#3B82F6" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 5" opacity="0"/>
+                <path id="beamReflectDown" d="M274 136 L210 212" stroke="#3B82F6" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 5" opacity="0"/>
+                <text id="beamLabel" x="206" y="122" text-anchor="middle" fill="#DC2626" font-size="11.5" font-weight="800">Shor 算法扫描</text>
+              </g>
+
+              <!-- NORMAL INSCRIPTION VAULT (hidden when PQSB active) -->
+              <g id="vaultNormal" style="display:none;">
+                <rect x="284" y="42" width="248" height="190" rx="18" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="7 5"/>
+                <!-- Exposed Public Key Tag -->
+                <rect x="298" y="56" width="220" height="36" rx="9" fill="#FEE2E2" stroke="#F87171" stroke-width="1.5"/>
+                <text x="408" y="72" text-anchor="middle" fill="#991B1B" font-size="11.5" font-weight="800">⚠️ 链上直接暴露公钥（Taproot）</text>
+                <text x="408" y="86" text-anchor="middle" fill="#B91C1C" font-family="monospace" font-size="10">bc1p9x7...（像把钥匙齿纹贴在箱外）</text>
+
+                <!-- Inner Artwork -->
+                <rect x="348" y="106" width="120" height="74" rx="12" fill="#FFFFFF" stroke="#FCD34D" stroke-width="2"/>
+                <text x="408" y="138" text-anchor="middle" fill="#B45309" font-size="22">🖼️</text>
+                <text x="408" y="160" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">你的普通铭文</text>
+                <text x="408" y="173" text-anchor="middle" fill="#64748B" font-size="10">546 sats</text>
+
+                <!-- Status badge -->
+                <rect id="normalStatusBg" x="316" y="192" width="184" height="28" rx="8" fill="#FEF3C7" stroke="#F59E0B"/>
+                <text id="normalStatusTxt" x="408" y="210" text-anchor="middle" fill="#92400E" font-size="11.5" font-weight="800">钱包可见 · 随时挂单 · 但露公钥</text>
+              </g>
+
+              <!-- PQSB QUANTUM VAULT (shown by default) -->
+              <g id="vaultPqsb">
+                <!-- Outer Hash Shield -->
+                <g id="pqsbShield">
+                  <rect x="280" y="34" width="256" height="206" rx="20" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="3"/>
+                  <rect x="292" y="46" width="232" height="38" rx="10" fill="#1D4ED8"/>
+                  <text x="408" y="63" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">🛡️ 链上只露 SHA-256 哈希外壳</text>
+                  <text x="408" y="77" text-anchor="middle" fill="#BFDBFE" font-family="monospace" font-size="10">bc1q... (62位 P2WSH · 零公钥暴露)</text>
+                </g>
+
+                <!-- Inner Vault Chamber -->
+                <rect x="302" y="96" width="114" height="86" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/>
+                <text x="359" y="128" text-anchor="middle" fill="#1D4ED8" font-size="22">🖼️</text>
+                <text x="359" y="150" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="800">量子铭文</text>
+                <text x="359" y="166" text-anchor="middle" fill="#D97706" font-size="10.5" font-weight="700">自带 5,000 聪邮资</text>
+
+                <!-- 79-pick-9 Secret Notebook -->
+                <rect x="424" y="96" width="94" height="86" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8"/>
+                <text x="471" y="120" text-anchor="middle" fill="#B45309" font-size="18">📓</text>
+                <text x="471" y="140" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="800">本地密码本</text>
+                <text x="471" y="155" text-anchor="middle" fill="#64748B" font-family="monospace" font-size="9.5">.json (79组数)</text>
+                <text x="471" y="170" text-anchor="middle" fill="#B45309" font-size="9.5" font-weight="700">用一次即作废</text>
+
+                <!-- Bottom Status -->
+                <rect id="pqsbStatusBg" x="302" y="194" width="216" height="30" rx="9" fill="#DBEAFE" stroke="#60A5FA"/>
+                <text id="pqsbStatusTxt" x="410" y="213" text-anchor="middle" fill="#1E3A8A" font-size="11.5" font-weight="800">点右上角「模拟量子扫描」看看效果</text>
+              </g>
+            </svg>
+
+            <div class="sim-caption" id="simCaption">
+              <strong>当前视角：PQSB 量子铭文（防弹暗锁箱）。</strong>铭文被锁在标准比特币 P2WSH 地址里，链上只看到一串哈希指纹，连公钥都不存在。开箱只能靠你电脑里保存的 <code>.json</code> 密码本。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: WHAT ASSET IS IT + 3 SIMPLE METAPHORS -->
+    <section id="how-it-works">
+      <div class="sec-head">
+        <div class="sec-kicker">Part 01 · 3 分钟看懂机制</div>
+        <h2>先分清：这是什么资产发行方式？为什么安全？</h2>
+        <p class="sec-desc">很多人看到「PQSB 新资产」以为是打新币。其实它是一种全新的<strong>铭文铸造与托管形态</strong>。</p>
+      </div>
+
+      <div class="clarifier">
+        <div class="clar-col clar-no">
+          <h4>❌ 它「不是」什么</h4>
+          <p>不是像 BRC-20、Runes 那样的同质化发币协议，也没有所谓的“官方 PQSB 代币”去抢打；也不是靠分叉比特币改出来的测试链。</p>
+        </div>
+        <div class="clar-col clar-yes">
+          <h4>✅ 它「真正是」什么</h4>
+          <p><strong>把任意铭文（图/文/HTML/合集）直接铸造进抗量子金库</strong>：在 Ord Dropz 上传文件后，浏览器本地生成 Espresso PQSB 密码箱地址，铸造出的铭文出生即抗量子，且以后可<strong>箱传箱</strong>。</p>
+        </div>
+      </div>
+
+      <div class="cards-3">
+        <!-- Card 1 -->
+        <article class="card">
+          <div class="illus-box">
+            <svg width="240" height="120" viewBox="0 0 240 120" fill="none">
+              <rect x="20" y="74" width="44" height="28" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+              <rect x="70" y="74" width="44" height="28" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+              <rect x="120" y="74" width="44" height="28" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+              <rect x="170" y="74" width="44" height="28" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+              <rect x="46" y="42" width="54" height="28" rx="6" fill="#1D4ED8"/>
+              <rect x="108" y="42" width="80" height="28" rx="6" fill="#1D4ED8"/>
+              <rect x="78" y="12" width="84" height="26" rx="13" fill="#059669"/>
+              <text x="120" y="29" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">201 块现有积木</text>
+              <text x="73" y="60" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">HASH160</text>
+              <text x="148" y="60" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">4 个防伪暗扣</text>
+              <text x="42" y="92" text-anchor="middle" fill="#1E40AF" font-size="10" font-weight="700">OP_PICK</text>
+              <text x="92" y="92" text-anchor="middle" fill="#1E40AF" font-size="10" font-weight="700">OP_ROLL</text>
+              <text x="142" y="92" text-anchor="middle" fill="#1E40AF" font-size="10" font-weight="700">OP_SIZE</text>
+              <text x="192" y="92" text-anchor="middle" fill="#B45309" font-size="10" font-weight="700">P2WSH</text>
+            </svg>
+          </div>
+          <h3>1. 像拼乐高一样，不用比特币升级</h3>
+          <p>
+            比特币自带脚本指令。Espresso Systems 巧妙用了刚好 <strong>201 条现有指令（1,985 字节）</strong>拼出一把哈希密码锁，完全符合标准中继规则，今天全网所有比特币节点都能直接打包它。
+          </p>
+          <div class="tag-row">
+            <span class="pill pill-blue">无需软分叉</span>
+            <span class="pill pill-ok">主网已实测通过</span>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="card">
+          <div class="illus-box">
+            <svg width="240" height="120" viewBox="0 0 240 120" fill="none">
+              <!-- 79 dots matrix -->
+              <rect x="14" y="14" width="112" height="92" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+              <text x="70" y="31" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">箱内 79 把暗锁</text>
+              <!-- Grid of dots, 9 highlighted -->
+              <g fill="#CBD5E1">
+                <circle cx="28" cy="46" r="4"/><circle cx="42" cy="46" r="4" fill="#1D4ED8"/><circle cx="56" cy="46" r="4"/><circle cx="70" cy="46" r="4"/><circle cx="84" cy="46" r="4" fill="#1D4ED8"/><circle cx="98" cy="46" r="4"/><circle cx="112" cy="46" r="4"/>
+                <circle cx="28" cy="62" r="4" fill="#D97706"/><circle cx="42" cy="62" r="4"/><circle cx="56" cy="62" r="4" fill="#1D4ED8"/><circle cx="70" cy="62" r="4"/><circle cx="84" cy="62" r="4"/><circle cx="98" cy="62" r="4" fill="#D97706"/><circle cx="112" cy="62" r="4"/>
+                <circle cx="28" cy="78" r="4"/><circle cx="42" cy="78" r="4"/><circle cx="56" cy="78" r="4"/><circle cx="70" cy="78" r="4" fill="#1D4ED8"/><circle cx="84" cy="78" r="4" fill="#D97706"/><circle cx="98" cy="78" r="4"/><circle cx="112" cy="78" r="4" fill="#1D4ED8"/>
+                <circle cx="28" cy="94" r="4"/><circle cx="42" cy="94" r="4" fill="#D97706"/><circle cx="56" cy="94" r="4"/><circle cx="70" cy="94" r="4"/><circle cx="84" cy="94" r="4"/><circle cx="98" cy="94" r="4" fill="#1D4ED8"/><circle cx="112" cy="94" r="4"/>
+              </g>
+              <path d="M132 60 H154" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+              <path d="M149 55 L155 60 L149 65" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="160" y="20" width="68" height="80" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+              <text x="194" y="45" text-anchor="middle" font-size="18">🔥</text>
+              <text x="194" y="65" text-anchor="middle" fill="#92400E" font-size="11" font-weight="800">只用一次</text>
+              <text x="194" y="81" text-anchor="middle" fill="#B45309" font-size="9.5">挑 9 把开箱</text>
+              <text x="194" y="93" text-anchor="middle" fill="#B45309" font-size="9.5">开完即作废</text>
+            </svg>
+          </div>
+          <h3>2. 一次性密码本：开一次就报废</h3>
+          <p>
+            你本地的 <code>.json</code> 里藏着 79 组秘密数字。取货时，电脑按这笔交易现场挑出 9 组 + 4 个防换位暗扣拼出开箱口令。<strong>口令一旦公开就不能重用</strong>，所以每个箱子严禁二次收币或二次签名。
+          </p>
+          <div class="tag-row">
+            <span class="pill pill-btc">Ord Dropz 固定 Level 80</span>
+            <span class="pill">一箱一铭文</span>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="card">
+          <div class="illus-box">
+            <svg width="240" height="120" viewBox="0 0 240 120" fill="none">
+              <rect x="12" y="34" width="60" height="52" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+              <text x="42" y="56" text-anchor="middle" font-size="16">🛡️</text>
+              <text x="42" y="75" text-anchor="middle" fill="#1E3A8A" font-size="10" font-weight="800">你的金库 A</text>
+
+              <!-- Arrow Top: Vault to Vault -->
+              <path d="M76 48 C100 22, 130 22, 152 34" stroke="#1D4ED8" stroke-width="2" fill="none"/>
+              <path d="M147 28 L153 34 L145 36" stroke="#1D4ED8" stroke-width="2" fill="none"/>
+              <rect x="156" y="14" width="74" height="38" rx="9" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.8"/>
+              <text x="193" y="31" text-anchor="middle" fill="#1E3A8A" font-size="10" font-weight="800">🛡️ 新金库 B</text>
+              <text x="193" y="44" text-anchor="middle" fill="#1D4ED8" font-size="9">继续防量子</text>
+
+              <!-- Arrow Bottom: Vault to Normal Wallet -->
+              <path d="M76 72 C100 98, 130 98, 152 86" stroke="#D97706" stroke-width="2" fill="none"/>
+              <path d="M145 84 L153 86 L147 92" stroke="#D97706" stroke-width="2" fill="none"/>
+              <rect x="156" y="68" width="74" height="38" rx="9" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+              <text x="193" y="85" text-anchor="middle" fill="#92400E" font-size="10" font-weight="800">👛 普通钱包</text>
+              <text x="193" y="98" text-anchor="middle" fill="#B45309" font-size="9">恢复挂单交易</text>
+            </svg>
+          </div>
+          <h3>3. 随时可「进出」，也能终身不碰钱包</h3>
+          <p>
+            铭文在箱子里时，<strong>Unisat/Xverse 钱包看不见，也不能挂单卖</strong>。以后你想转给别人：发到对方的 PQSB 金库就一直保持抗量子；发回普通地址，它就立刻变回普通铭文，正常上市场卖！
+          </p>
+          <div class="tag-row">
+            <span class="pill pill-blue">支持箱转箱</span>
+            <span class="pill pill-ok">可无损退回普通铭文</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 6-STEP VISUAL MINTING GUIDE -->
+    <section id="mint">
+      <div class="sec-head">
+        <div class="sec-kicker">Part 02 · 手把手铸造教程</div>
+        <h2>怎么铸造？照着这 6 步点，5 分钟就能学会</h2>
+        <p class="sec-desc">
+          所有密钥都在你电脑浏览器本地生成，不会传给 Ord Dropz 服务器。<strong>强烈建议先用 Signet 测试网免费走一遍！</strong>
+        </p>
+      </div>
+
+      <div class="steps-grid">
+        <!-- Step 1 -->
+        <div class="step-card">
+          <div class="step-top">
+            <div class="step-num">1</div>
+            <h3 class="step-title">桌面浏览器打开 Ord Dropz，切到量子模式</h3>
+          </div>
+          <div class="step-mock">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-family:var(--mono);font-size:11px;color:#94A3B8;">
+              <span>ord-dropz.xyz/tools/rare-sat</span>
+              <span style="background:#1E293B;border:1px solid #334155;padding:2px 7px;border-radius:6px;color:#FCD34D;">Mainnet / Signet</span>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <div style="background:#1E1B4B;border:1px solid #818CF8;border-radius:8px;padding:7px 10px;color:#E0E7FF;font-weight:700;">
+                QUANTUM <span style="font-size:10px;background:#78350F;color:#FDE68A;padding:1px 5px;border-radius:99px;margin-left:4px;">Experimental</span>
+                <div style="margin-top:4px;color:#C4B5FD;">⚛️ Quantum Inscriptions ◀ 点这里</div>
+              </div>
+              <div style="font-size:11.5px;color:#CBD5E1;">连接钱包：<br/>Unisat / Xverse / OKX / Magic Eden</div>
+            </div>
+          </div>
+          <p class="step-body">
+            在<strong>电脑桌面浏览器</strong>打开 <a href="https://ord-dropz.xyz/tools/rare-sat" target="_blank" rel="noopener">ord-dropz.xyz/tools/rare-sat</a>，连上钱包，在左侧栏点 <strong>Quantum Inscriptions</strong>。
+          </p>
+          <div class="step-tip">💡 新手先切到 <strong>Signet 测试网</strong>练手，零真金白银成本把全流程跑熟。</div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+          <div class="step-top">
+            <div class="step-num">2</div>
+            <h3 class="step-title">上传文件（本地瞬间造好你的专属保险箱）</h3>
+          </div>
+          <div class="step-mock">
+            <div style="border:1.5px dashed #475569;border-radius:8px;padding:10px;text-align:center;">
+              <div style="color:#F8FAFC;font-weight:700;">⬆️ Add files（图片 / SVG / HTML / JSON / 文本）</div>
+              <div style="color:#94A3B8;font-size:11px;margin-top:4px;">单文件 ≤ 400 KB · 单批最多 100 个 · 可选填 Metadata</div>
+            </div>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:#A5B4FC;">
+              <span>自动生成 Vault 地址:</span>
+              <span>bc1q8k9f...7m2x（本地生成）</span>
+            </div>
+          </div>
+          <p class="step-body">
+            选 1 个或最多 100 个文件上传。文件一放上去，浏览器就会在本地为<strong>每个文件单独造 1 个独立的 Level 80 抗量子金库</strong>，不会传任何私钥到服务器。
+          </p>
+          <div class="step-tip warn">⚠️ 量子模式<strong>不能</strong>同时勾选「稀有聪 Rare Sat」或「父子铭文 Parent」。</div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card is-btc">
+          <div class="step-top">
+            <div class="step-num">3</div>
+            <h3 class="step-title">选箱子里留多少「过路费」（Postage）</h3>
+          </div>
+          <div class="step-mock">
+            <div style="font-size:11px;color:#94A3B8;margin-bottom:6px;">Sats kept in the vault（这是你自己的钱，不是平台费）</div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center;font-family:var(--mono);font-size:11px;">
+              <div style="background:#1E293B;padding:5px 2px;border-radius:6px;color:#94A3B8;">1,500<div style="font-size:9px;">仅1 sat/vB</div></div>
+              <div style="background:#1E293B;padding:5px 2px;border-radius:6px;color:#94A3B8;">2,500<div style="font-size:9px;">≤2 sat/vB</div></div>
+              <div style="background:#312E81;border:1px solid #818CF8;padding:5px 2px;border-radius:6px;color:#fff;font-weight:700;">5,000 ✓<div style="font-size:9px;color:#C4B5FD;">≤4 sat/vB</div></div>
+              <div style="background:#1E293B;padding:5px 2px;border-radius:6px;color:#E2E8F0;">10,000<div style="font-size:9px;color:#93C5FD;">≤9 sat/vB</div></div>
+              <div style="background:#1E293B;padding:5px 2px;border-radius:6px;color:#E2E8F0;">25,000<div style="font-size:9px;color:#6EE7B7;">≤23 sat/vB</div></div>
+            </div>
+          </div>
+          <p class="step-body">
+            普通铭文只留 546 聪，但量子金库以后搬家交易很大（<strong>~1,072 vB</strong>），且<strong>搬家费只能从箱子里面扣</strong>！选太少以后链上费率一涨就卡着搬不出来。
+          </p>
+          <div class="step-tip">💡 尝鲜默认选 <strong>5,000 聪</strong>；如果以后想多次“箱转箱”或怕高费率，直接选 <strong>10,000 ~ 25,000 聪</strong>（下面有计算器可试）。</div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step-card is-highlight">
+          <div class="step-top">
+            <div class="step-num">4</div>
+            <h3 class="step-title">必做防呆三连：下载密码本 → 回传验真 → 打勾</h3>
+          </div>
+          <div class="step-mock">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div><strong style="color:#93C5FD;">1. Save vault file</strong> → 下载 <code>quantum-inscription-xxx.json</code>（批量为 <code>.zip</code>）</div>
+              <div><strong style="color:#6EE7B7;">2. Choose the saved file</strong> → 把刚下的文件重新选回去，本地验真 ✓</div>
+              <div><strong style="color:#FDE68A;">3. ☑️ 勾选确认</strong>：我知道丢了这文件就谁都取不出来了</div>
+            </div>
+          </div>
+          <p class="step-body">
+            为了防止你手滑没保存密钥就把铭文打进黑洞，页面强制要求你先下载 <code>.json</code>，再从电脑里把刚下载的文件<strong>选回来让网页本地校验一遍</strong>（不上传服务器），全绿勾后才能点下一步。
+          </p>
+          <div class="step-tip warn">🔐 立刻把这份 <code>.json</code> 复制到 U 盘或密码管理器里，<strong>至少留 2 份离线备份</strong>！</div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="step-card">
+          <div class="step-top">
+            <div class="step-num">5</div>
+            <h3 class="step-title">核对费用，钱包签一次名就完成铸造</h3>
+          </div>
+          <div class="step-mock">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;">
+              <span style="color:#94A3B8;">链上矿工费 (Commit + Reveal)</span><span>按当前 sat/vB</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;">
+              <span style="color:#94A3B8;">金库留存聪数 (Postage)</span><span style="color:#FCD34D;">5,000 sats（归你）</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;border-top:1px solid #334155;padding-top:6px;margin-top:6px;font-weight:700;">
+              <span style="color:#E2E8F0;">操作方式</span><span style="color:#6EE7B7;">钱包仅需签名 1 次 → 自动广播</span>
+            </div>
+          </div>
+          <p class="step-body">
+            确认费用明细后点签名。你的钱包只需<strong>点一次确认</strong>支付 Commit 交易，Ord Dropz 后端会自动广播 Reveal，把铭文精准投递到你的 <code>bc1q...</code> 金库地址。
+          </p>
+          <div class="step-tip">🛡️ 页面前端自带防篡改校验：自动核对后端吐出的接收地址和聪数必须与本地金库一致。</div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="step-card is-ok is-highlight">
+          <div class="step-top">
+            <div class="step-num">6</div>
+            <h3 class="step-title">最容易漏掉的神操作：铸造完「再存一次」密码本！</h3>
+          </div>
+          <div class="step-mock">
+            <div style="color:#6EE7B7;font-weight:700;margin-bottom:6px;">✅ 铸造成功页面 → 点 [ Save the vault file again ]</div>
+            <div style="font-family:var(--mono);font-size:10.5px;color:#CBD5E1;background:#020617;padding:7px 9px;border-radius:7px;">
+              "holds": {<br/>
+              &nbsp;&nbsp;"outpoint": "a1b2c3...9f:0",<br/>
+              &nbsp;&nbsp;"sats": 5000,<br/>
+              &nbsp;&nbsp;"inscription": "a1b2c3...9fi0"<br/>
+              }
+            </div>
+          </div>
+          <p class="step-body">
+            铸造成功后<strong>千万别直接关网页！</strong>再点一次保存，新文件会自动把链上铭文编号和 <code>TXID:VOUT</code> 写进 JSON 里。保存完再点页面上的 <code>Remove</code> 删掉浏览器本地缓存，最安全。
+          </p>
+          <div class="step-tip">👀 铸完在钱包里看不到是正常的！向下滚动页面在 <strong>Your quantum inscriptions</strong> 面板里查看。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE POSTAGE & SPEED CALCULATOR -->
+    <section id="calculator">
+      <div class="sec-head">
+        <div class="sec-kicker">Part 03 · 交互式算盘</div>
+        <h2>箱子里到底留多少聪才不会被卡住？开箱要算多久？</h2>
+        <p class="sec-desc">亲手点一点下面的档位和费率滑块，一秒明白为什么「邮资选太低会被堵在箱子里」。</p>
+      </div>
+
+      <div class="calc-wrap">
+        <!-- Left: Postage Calculator -->
+        <div class="card">
+          <h3 style="margin-bottom:4px;">🚚 未来搬家（转出）过路费测试器</h3>
+          <p style="font-size:13.5px;margin-bottom:12px;">
+            量子金库转出交易固定约 <strong>1,072 vB</strong>（不论你的铭文图片多大），矿工费必须从箱内扣除，且剩余聪数必须 <strong>≥ 330 sats</strong>（防粉尘线）。
+          </p>
+
+          <div style="font-size:13px;font-weight:700;color:var(--ink);">1. 选择铸造时箱内留存聪数（Postage）：</div>
+          <div class="postage-btns" id="postageBtns">
+            <button class="p-btn" data-sats="1500"><span class="p-val">1,500</span><span class="p-sub">仅 1 sat/vB</span></button>
+            <button class="p-btn" data-sats="2500"><span class="p-val">2,500</span><span class="p-sub">≤ 2 sat/vB</span></button>
+            <button class="p-btn active" data-sats="5000"><span class="p-val">5,000</span><span class="p-sub">默认推荐</span></button>
+            <button class="p-btn" data-sats="10000"><span class="p-val">10,000</span><span class="p-sub">宽裕档</span></button>
+            <button class="p-btn" data-sats="25000"><span class="p-val">25,000</span><span class="p-sub">多次转箱</span></button>
+          </div>
+
+          <div class="slider-row">
+            <span>2. 假设你未来取货时，比特币链上费率是：</span>
+            <span style="font-family:var(--mono);color:var(--vault);font-size:16px;"><span id="feeRateVal">3</span> sat/vB</span>
+          </div>
+          <input type="range" id="feeSlider" min="1" max="25" value="3" />
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-muted);margin-top:4px;">
+            <span>1 sat/vB（很闲）</span>
+            <span>5 sat/vB（普通）</span>
+            <span>15 sat/vB（小堵）</span>
+            <span>25 sat/vB（爆堵）</span>
+          </div>
+
+          <div class="calc-result" id="calcResult">
+            <div class="calc-status" id="calcStatus">✅ 可以顺利转出！</div>
+            <div style="font-size:13.5px;" id="calcExplain">扣除矿工费后，你的铭文还能带着 1,784 聪安全到达新地址。</div>
+            <div class="calc-metrics">
+              <div class="metric">
+                <span class="metric-label">本次搬家矿工费</span>
+                <span class="metric-val" id="mFee">3,216 sats</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">到达后剩余聪数</span>
+                <span class="metric-val" id="mRemain">1,784 sats</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">本档最高承受费率</span>
+                <span class="metric-val" id="mMaxRate">4 sat/vB</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Signing Hardware Speed -->
+        <div class="card">
+          <h3 style="margin-bottom:4px;">⏱️ 以后开箱（算一次性口令）要等多久？</h3>
+          <p style="font-size:13.5px;margin-bottom:14px;">
+            Ord Dropz 固定采用 <strong>SegWit PQSB Level 80</strong>。开箱时电脑要跑约 <code>2^31.79</code> 次哈希搜索来凑齐 9 把暗锁——普通家用电脑完全跑得动：
+          </p>
+
+          <div class="hw-list">
+            <div class="hw-item">
+              <div class="hw-top">
+                <span>🚀 NVIDIA RTX 5090 显卡</span>
+                <span class="hw-time">&lt; 1 秒</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:6%;background:var(--ok);"></div></div>
+              <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">CUDA 加速，约 40 亿次/秒，一眨眼就算完</div>
+            </div>
+
+            <div class="hw-item">
+              <div class="hw-top">
+                <span>💻 MacBook M3 芯片（自带 GPU）</span>
+                <span class="hw-time">约 73 秒</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:62%;background:var(--vault);"></div></div>
+              <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Apple Metal 加速，喝口咖啡的功夫就好了</div>
+            </div>
+
+            <div class="hw-item">
+              <div class="hw-top">
+                <span>🖥️ 普通 4 核 x86 电脑 CPU</span>
+                <span class="hw-time">约 88 秒</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:76%;background:var(--btc);"></div></div>
+              <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">带 SHA 指令集 CPU，1~2 分钟也能轻松解锁</div>
+            </div>
+          </div>
+
+          <div class="step-tip" style="margin-top:14px;">
+            📌 <strong>划重点</strong>：铸造时<strong>不需要</strong>算力，秒出；只有未来从金库往外搬走时，才需要在电脑上跑几十秒算力。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: HOW TO UNLOCK / SELL -->
+    <section id="unlock">
+      <div class="sec-head">
+        <div class="sec-kicker">Part 04 · 取货与变现指南</div>
+        <h2>铭文锁进去了，以后怎么取出来卖或转给别人？</h2>
+        <p class="sec-desc">
+          Ord Dropz 生成的 <code>.json</code> 与官方开源仓库 <strong>EspressoSystems/PQSB</strong> 100% 原生兼容，哪怕 Ord Dropz 网站将来关了，你也随时能自己开箱取货。
+        </p>
+      </div>
+
+      <div class="flow-3">
+        <div class="card">
+          <div class="pill pill-blue" style="margin-bottom:8px;">开箱第 1 步</div>
+          <h3>准备环境与 <code>fund.hex</code></h3>
+          <p>
+            等铸造确认后，去 <a href="https://mempool.space" target="_blank" rel="noopener">mempool.space</a> 搜铸造交易 TXID，把它的原始十六进制（Hex）存成 <code>fund.hex</code>。并在电脑安装官方 <a href="https://github.com/EspressoSystems/PQSB" target="_blank" rel="noopener">PQSB 工具</a>（需 Python ≥ 3.12、C 编译器、Rust）。
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="pill pill-btc" style="margin-bottom:8px;">开箱第 2 步</div>
+          <h3>跑一条命令算出口令交易</h3>
+          <p>
+            用下面的生成器拼出命令并在终端运行。工具会用你的 <code>.json</code> 密码本自动调用 GPU/CPU 算出开箱口令，并用比特币共识库检验无误，输出 <code>*.spend.hex</code>。
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="pill pill-ok" style="margin-bottom:8px;">开箱第 3 步</div>
+          <h3>广播交易，选择去向</h3>
+          <p>
+            把生成的 <code>*.spend.hex</code> 贴到任意广播工具（如 mempool.space/tx/push）发上链：填<strong>普通钱包地址</strong>就变回普通铭文可挂单卖；填<strong>新金库地址</strong>则继续抗量子。
+          </p>
+        </div>
+      </div>
+
+      <!-- Command Generator -->
+      <div class="cmd-builder">
+        <h3>🛠️ 傻瓜式开箱命令生成器（自动帮你检查费率坑）</h3>
+        <p class="cmd-sub">先在 <code>PQSB/pqai-btc-everything/implementation-app</code> 目录下执行 <code>solver/build.sh</code>，再复制下方生成的命令即可。</p>
+
+        <div class="cmd-form">
+          <div class="field">
+            <label for="inFile">密码本文件名（.json）</label>
+            <input id="inFile" value="quantum-inscription-bc1qxxx.json" />
+          </div>
+          <div class="field">
+            <label for="inOutpoint">金库坐标（JSON 里 holds.outpoint）</label>
+            <input id="inOutpoint" value="TXID:0" />
+          </div>
+          <div class="field">
+            <label for="inAmount">箱内总聪数（sats）</label>
+            <input id="inAmount" type="number" value="5000" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label for="inTo">接收地址（普通 bc1p 钱包，或新金库 bc1q 地址）</label>
+            <input id="inTo" value="bc1p你的普通钱包地址或新金库地址" />
+          </div>
+          <div class="field">
+            <label for="inFee">矿工费（聪，须 ≥ 1073）</label>
+            <input id="inFee" type="number" value="2500" />
+          </div>
+        </div>
+
+        <div class="cmd-out-wrap">
+          <pre class="cmd-code" id="cmdOutput"></pre>
+          <button class="copy-btn" id="btnCopy">复制命令</button>
+        </div>
+        <div class="cmd-check" id="cmdCheck"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: 6 CRITICAL RISKS -->
+    <section id="risks">
+      <div class="sec-head">
+        <div class="sec-kicker">Part 05 · 动手前必读</div>
+        <h2>一定要记住的 6 条防坑红线</h2>
+        <p class="sec-desc">抗量子保险箱和普通钱包的使用习惯完全不同，这 6 件事做错任何一件都可能直接损币。</p>
+      </div>
+
+      <div class="risk-grid">
+        <div class="risk-card">
+          <div class="risk-head">
+            <h3>1. 绝不要往同一个金库打第二笔资产</h3>
+            <span class="pill pill-danger">高危红线</span>
+          </div>
+          <p>每个 PQSB 金库严格遵守「一箱一铭文、只开一次」。它不是可反复收款的钱包地址。</p>
+          <p class="risk-conseq">后果：额外打进去的 BTC 或第二个铭文难以安全取出，且重复使用地址会破坏一次性签名安全。</p>
+        </div>
+
+        <div class="risk-card">
+          <div class="risk-head">
+            <h3>2. 开箱转出时，绝对不能用 RBF 提速</h3>
+            <span class="pill pill-danger">高危红线</span>
+          </div>
+          <p>不能因为矿工费给低了，就用同一份 <code>.json</code> 重新签一笔高费率交易替换（官方工具也会拒绝）。</p>
+          <p class="risk-conseq">后果：同一个密码本签两笔不同交易会泄露更多暗锁数字，直接击穿抗量子安全边界。矿工费务必一次给足！</p>
+        </div>
+
+        <div class="risk-card">
+          <div class="risk-head">
+            <h3>3. <code>.json</code> 是未加密明文，丢了＝永久销毁</h3>
+            <span class="pill pill-danger">高危红线</span>
+          </div>
+          <p>密码本没设密码：谁拿到文件谁就能转走铭文；你弄丢了，Ord Dropz 和神仙都帮不了你。</p>
+          <p class="risk-conseq">动作：离线存 U 盘/密码管理器至少 2 份；确认备份妥当后，记得在 Ord Dropz 页面点 Remove 清掉浏览器缓存。</p>
+        </div>
+
+        <div class="risk-card is-warn">
+          <div class="risk-head">
+            <h3>4. 一定要用电脑桌面浏览器铸造</h3>
+            <span class="pill pill-btc">操作注意</span>
+          </div>
+          <p>手机钱包内置浏览器往往不支持正常下载 <code>.json/.zip</code>，也没法完成第 4 步的「回传文件验真」。</p>
+          <p class="risk-conseq">建议：全程在桌面端 Chrome / Brave / Arc 配 Unisat 或 Xverse 插件完成。</p>
+        </div>
+
+        <div class="risk-card is-warn">
+          <div class="risk-head">
+            <h3>5. 钱包里看不见，市场上也挂不了单</h3>
+            <span class="pill pill-btc">流动性注意</span>
+          </div>
+          <p>在金库里期间，Unisat/Xverse/OKX 不会显示它，Magic Eden 等市场也无法直接挂单售卖。</p>
+          <p class="risk-conseq">说明：它适合「长期珍藏 / 抗量子冷存 / 概念尝鲜」；要二级市场交易，需先本地跑 PQSB 转回普通钱包。</p>
+        </div>
+
+        <div class="risk-card is-warn">
+          <div class="risk-head">
+            <h3>6. 未经安全审计的前沿实验协议</h3>
+            <span class="pill pill-btc">风险提示</span>
+          </div>
+          <p>Espresso Systems 与 Ord Dropz 均明确标为 <strong>Experimental</strong>，且 Level 80 防伪强度按经典算力估算（未计入量子 Grover 搜索加速），核心防线是静止时链上不暴露公钥。</p>
+          <p class="risk-conseq">原则：只用亏得起的小额资产尝鲜，先切 Signet 测试网跑通整套铸造 + 开箱！</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <strong>PQSB 量子铭文图解手册</strong> · 基于 <code>ord-dropz.xyz</code> 线上代码与 <code>EspressoSystems/PQSB</code> 官方实现核验整理（主网已验证区块：978,456 / 978,542 / 978,560 / 978,653）
+      </div>
+      <div class="footer-links">
+        <a href="https://ord-dropz.xyz/tools/rare-sat" target="_blank" rel="noopener">Ord Dropz 铸造页 ↗</a>
+        <a href="https://github.com/EspressoSystems/PQSB" target="_blank" rel="noopener">EspressoSystems/PQSB GitHub ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // 1. Hero Interactive Vault Simulator
+      const tabNormal = document.getElementById('tabNormal');
+      const tabPqsb = document.getElementById('tabPqsb');
+      const btnAttack = document.getElementById('btnAttack');
+      const vaultNormal = document.getElementById('vaultNormal');
+      const vaultPqsb = document.getElementById('vaultPqsb');
+      const beamGroup = document.getElementById('beamGroup');
+      const beamMain = document.getElementById('beamMain');
+      const beamReflectUp = document.getElementById('beamReflectUp');
+      const beamReflectDown = document.getElementById('beamReflectDown');
+      const beamLabel = document.getElementById('beamLabel');
+      const pqsbShield = document.getElementById('pqsbShield');
+      const pqsbStatusBg = document.getElementById('pqsbStatusBg');
+      const pqsbStatusTxt = document.getElementById('pqsbStatusTxt');
+      const normalStatusBg = document.getElementById('normalStatusBg');
+      const normalStatusTxt = document.getElementById('normalStatusTxt');
+      const simCaption = document.getElementById('simCaption');
+
+      let mode = 'pqsb';
+
+      function resetVisuals() {
+        beamGroup.setAttribute('opacity', '0');
+        beamMain.classList.remove('beam-active');
+        beamReflectUp.setAttribute('opacity', '0');
+        beamReflectDown.setAttribute('opacity', '0');
+        pqsbShield.classList.remove('shield-hit');
+        simCaption.className = 'sim-caption';
+
+        if (mode === 'pqsb') {
+          vaultPqsb.style.display = 'inline';
+          vaultNormal.style.display = 'none';
+          pqsbStatusBg.setAttribute('fill', '#DBEAFE');
+          pqsbStatusBg.setAttribute('stroke', '#60A5FA');
+          pqsbStatusTxt.setAttribute('fill', '#1E3A8A');
+          pqsbStatusTxt.textContent = '点右上角「模拟量子扫描」看看效果';
+          simCaption.innerHTML = '<strong>当前视角：PQSB 量子铭文（防弹暗锁箱）。</strong>铭文锁在标准 P2WSH 地址里，链上只有一串哈希指纹，不暴露任何公钥。开箱只能用你本地保存的 <code>.json</code> 密码本。';
+        } else {
+          vaultPqsb.style.display = 'none';
+          vaultNormal.style.display = 'inline';
+          normalStatusBg.setAttribute('fill', '#FEF3C7');
+          normalStatusBg.setAttribute('stroke', '#F59E0B');
+          normalStatusTxt.setAttribute('fill', '#92400E');
+          normalStatusTxt.textContent = '钱包可见 · 随时挂单 · 但露公钥';
+          simCaption.innerHTML = '<strong>当前视角：普通铭文（玻璃箱）。</strong>存放在 Taproot（<code>bc1p...</code>）地址里，链上直接可见公钥。今天非常安全方便，但如果未来出现足够强的量子计算机，暴露的公钥可能被反推出私钥。';
+        }
+      }
+
+      tabNormal.addEventListener('click', () => {
+        mode = 'normal';
+        tabNormal.classList.add('active');
+        tabNormal.setAttribute('aria-selected', 'true');
+        tabPqsb.classList.remove('active');
+        tabPqsb.setAttribute('aria-selected', 'false');
+        resetVisuals();
+      });
+
+      tabPqsb.addEventListener('click', () => {
+        mode = 'pqsb';
+        tabPqsb.classList.add('active');
+        tabPqsb.setAttribute('aria-selected', 'true');
+        tabNormal.classList.remove('active');
+        tabNormal.setAttribute('aria-selected', 'false');
+        resetVisuals();
+      });
+
+      btnAttack.addEventListener('click', () => {
+        resetVisuals();
+        // Force reflow for animation restart
+        void beamMain.getBoundingClientRect();
+        beamGroup.setAttribute('opacity', '1');
+        beamMain.classList.add('beam-active');
+
+        if (mode === 'pqsb') {
+          beamMain.setAttribute('d', 'M138 136 L276 136');
+          beamMain.setAttribute('stroke', '#3B82F6');
+          beamLabel.setAttribute('fill', '#1D4ED8');
+          beamLabel.textContent = '扫描失败：无公钥可解！';
+          setTimeout(() => {
+            beamReflectUp.setAttribute('opacity', '1');
+            beamReflectDown.setAttribute('opacity', '1');
+            pqsbShield.classList.add('shield-hit');
+            pqsbStatusBg.setAttribute('fill', '#ECFDF5');
+            pqsbStatusBg.setAttribute('stroke', '#10B981');
+            pqsbStatusTxt.setAttribute('fill', '#065F46');
+            pqsbStatusTxt.textContent = '🛡️ 攻击弹开！链上只剩哈希外壳';
+            simCaption.className = 'sim-caption state-ok';
+            simCaption.innerHTML = '<strong>🛡️ 防护成功！</strong>量子计算机擅长的 Shor 算法需要椭圆曲线公钥作为目标。PQSB 箱体对外只暴露 SHA-256 哈希，且转出靠一次性哈希暗锁，量子攻击无从下手。';
+          }, 320);
+        } else {
+          beamMain.setAttribute('d', 'M138 136 L346 136');
+          beamMain.setAttribute('stroke', '#EF4444');
+          beamLabel.setAttribute('fill', '#DC2626');
+          beamLabel.textContent = '命中暴露公钥 → 反推私钥！';
+          setTimeout(() => {
+            normalStatusBg.setAttribute('fill', '#FEE2E2');
+            normalStatusBg.setAttribute('stroke', '#DC2626');
+            normalStatusTxt.setAttribute('fill', '#991B1B');
+            normalStatusTxt.textContent = '🚨 警告：未来量子算力可反推私钥';
+            simCaption.className = 'sim-caption state-danger';
+            simCaption.innerHTML = '<strong>⚠️ 被扫描命中！</strong>普通 Taproot 地址在链上直接裸露公钥，未来量子计算机成熟后可直接针对暴露公钥反推私钥——这就是为什么社区开始探索 PQSB 抗量子锁。';
+          }, 350);
+        }
+      });
+
+      // 2. Interactive Postage Calculator
+      const VSIZE = 1072; // P2WSH/Taproot output spend vsize at level 80
+      const DUST = 330;
+      let selectedSats = 5000;
+
+      const postageBtns = document.querySelectorAll('.p-btn');
+      const feeSlider = document.getElementById('feeSlider');
+      const feeRateVal = document.getElementById('feeRateVal');
+      const calcResult = document.getElementById('calcResult');
+      const calcStatus = document.getElementById('calcStatus');
+      const calcExplain = document.getElementById('calcExplain');
+      const mFee = document.getElementById('mFee');
+      const mRemain = document.getElementById('mRemain');
+      const mMaxRate = document.getElementById('mMaxRate');
+
+      function updateCalc() {
+        const rate = Number(feeSlider.value);
+        feeRateVal.textContent = rate;
+        const fee = rate * VSIZE;
+        const remain = selectedSats - fee;
+        const maxRate = Math.floor((selectedSats - DUST) / VSIZE);
+
+        mFee.textContent = fee.toLocaleString() + ' sats';
+        mMaxRate.textContent = maxRate + ' sat/vB';
+
+        if (remain >= DUST) {
+          calcResult.classList.remove('blocked');
+          calcStatus.textContent = '✅ 可以顺利搬出！';
+          calcExplain.textContent = `在 ${rate} sat/vB 费率下，箱内扣掉 ${fee.toLocaleString()} 聪矿工费后，还剩 ${remain.toLocaleString()} 聪（高于 330 聪粉尘线），可以正常转出。`;
+          mRemain.textContent = remain.toLocaleString() + ' sats';
+        } else {
+          calcResult.classList.add('blocked');
+          calcStatus.textContent = '⛔ 余额不够，暂时搬不出来！';
+          calcExplain.textContent = `资产不会丢失，但 ${selectedSats.toLocaleString()} 聪箱子最多只够付 ${maxRate} sat/vB 的费率。现在是 ${rate} sat/vB，你必须等比特币网络费率降到 ≤ ${maxRate} sat/vB 才能转出（或铸造时选更高档位）。`;
+          mRemain.textContent = (remain < 0 ? '差 ' + Math.abs(remain).toLocaleString() : remain.toLocaleString() + ' (<330)') + ' sats';
+        }
+      }
+
+      postageBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          postageBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedSats = Number(btn.dataset.sats);
+          updateCalc();
+        });
+      });
+      feeSlider.addEventListener('input', updateCalc);
+      updateCalc();
+
+      // 3. Command Builder
+      const inFile = document.getElementById('inFile');
+      const inOutpoint = document.getElementById('inOutpoint');
+      const inAmount = document.getElementById('inAmount');
+      const inTo = document.getElementById('inTo');
+      const inFee = document.getElementById('inFee');
+      const cmdOutput = document.getElementById('cmdOutput');
+      const cmdCheck = document.getElementById('cmdCheck');
+      const btnCopy = document.getElementById('btnCopy');
+
+      function updateCmd() {
+        const f = (inFile.value || 'lock.json').trim();
+        const op = (inOutpoint.value || 'TXID:0').trim();
+        const amt = Number(inAmount.value) || 0;
+        const to = (inTo.value || 'ADDRESS').trim();
+        const fee = Number(inFee.value) || 0;
+
+        const cmd = `python3 -m qsb2 p2wsh spend ${f} \\\n  --outpoint ${op} \\\n  --amount ${amt} \\\n  --to ${to} \\\n  --fee ${fee} \\\n  --funding fund.hex`;
+        cmdOutput.textContent = cmd;
+
+        const remain = amt - fee;
+        const rate = (fee / 1072).toFixed(1);
+        if (fee < 1073) {
+          cmdCheck.style.color = '#FCA5A5';
+          cmdCheck.textContent = '⚠️ 矿工费不能低于 1,073 sats（低于 1 sat/vB 会被大多数比特币节点拒收）。';
+        } else if (remain < 330) {
+          cmdCheck.style.color = '#FCA5A5';
+          cmdCheck.textContent = `⚠️ 扣完矿工费只剩 ${remain} sats（必须 ≥ 330 sats 才不算粉尘输出），请降低矿工费或检查箱内总聪数。`;
+        } else {
+          cmdCheck.style.color = '#6EE7B7';
+          cmdCheck.textContent = `✅ 参数合规：折合约 ${rate} sat/vB，转出后铭文将带着 ${remain.toLocaleString()} sats 到达目标地址。`;
+        }
+      }
+
+      [inFile, inOutpoint, inAmount, inTo, inFee].forEach(el => el.addEventListener('input', updateCmd));
+      updateCmd();
+
+      btnCopy.addEventListener('click', async () => {
+        const singleLine = cmdOutput.textContent.replace(/\\\n\s+/g, '');
+        try {
+          await navigator.clipboard.writeText(singleLine);
+          btnCopy.textContent = '已复制 ✓';
+          setTimeout(() => { btnCopy.textContent = '复制命令'; }, 1600);
+        } catch (e) {
+          btnCopy.textContent = '请手动选中复制';
+          setTimeout(() => { btnCopy.textContent = '复制命令'; }, 1800);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
