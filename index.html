@@ -1385,40 +1385,40 @@
         <div class="card">
           <h3 style="margin-bottom:4px;">⏱️ 以后开箱（算一次性口令）要等多久？</h3>
           <p style="font-size:13.5px;margin-bottom:14px;">
-            Ord Dropz 固定采用 <strong>SegWit PQSB Level 80</strong>。开箱时电脑要跑约 <code>2^31.79</code> 次哈希搜索来凑齐 9 把暗锁——普通家用电脑完全跑得动：
+            Ord Dropz 固定采用 <strong>SegWit PQSB Level 80</strong>（数学期望约 <code>2^31.79</code> 次哈希搜索）。以下为 Espresso 官方基准的<strong>理论期望均值</strong>；由于碰撞搜索具有随机性，实测往往比均值快（且 <strong>Level 64 / 72 仅需不到 1 秒</strong>）：
           </p>
 
           <div class="hw-list">
             <div class="hw-item">
               <div class="hw-top">
                 <span>🚀 NVIDIA RTX 5090 显卡</span>
-                <span class="hw-time">&lt; 1 秒</span>
+                <span class="hw-time">期望 &lt; 1 秒</span>
               </div>
               <div class="bar-track"><div class="bar-fill" style="width:6%;background:var(--ok);"></div></div>
-              <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">CUDA 加速，约 40 亿次/秒，一眨眼就算完</div>
+              <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">CUDA 加速约 40.5 亿次/秒，官方 10 次实测 0.09~2.21 秒</div>
             </div>
 
             <div class="hw-item">
               <div class="hw-top">
-                <span>💻 MacBook M3 芯片（自带 GPU）</span>
-                <span class="hw-time">约 73 秒</span>
+                <span>💻 Apple Silicon（基础款 M3 10核 GPU）</span>
+                <span class="hw-time">几秒 ~ 1 分钟+</span>
               </div>
-              <div class="bar-track"><div class="bar-fill" style="width:62%;background:var(--vault);"></div></div>
-              <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Apple Metal 加速，喝口咖啡的功夫就好了</div>
+              <div class="bar-track"><div class="bar-fill" style="width:45%;background:var(--vault);"></div></div>
+              <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Metal 约 5,120 万次/秒（理论均值 ~73 秒，但随机性大：官方 5 次实测 0.34s / 4.2s / 13.3s / 90s / 93s；M3 Pro / Max 核数更多、通常十几~几十秒）</div>
             </div>
 
             <div class="hw-item">
               <div class="hw-top">
-                <span>🖥️ 普通 4 核 x86 电脑 CPU</span>
-                <span class="hw-time">约 88 秒</span>
+                <span>🖥️ 4 核 x86 CPU（带 SHA 扩展）</span>
+                <span class="hw-time">期望约 88 秒</span>
               </div>
-              <div class="bar-track"><div class="bar-fill" style="width:76%;background:var(--btc);"></div></div>
-              <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">带 SHA 指令集 CPU，1~2 分钟也能轻松解锁</div>
+              <div class="bar-track"><div class="bar-fill" style="width:68%;background:var(--btc);"></div></div>
+              <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">约 4,210 万次/秒；如果使用 Level 64 / 72，电脑和手机都能秒开</div>
             </div>
           </div>
 
           <div class="step-tip" style="margin-top:14px;">
-            📌 <strong>划重点</strong>：铸造时<strong>不需要</strong>算力，秒出；只有未来从金库往外搬走时，才需要在电脑上跑几十秒算力。
+            📌 <strong>划重点</strong>：铸造时<strong>不需要</strong>算力，秒出；只有未来从金库往外搬走时才需要本地搜索，而且耗时受运气、芯片 GPU 核数和 PQSB 安全等级共同影响。
           </div>
         </div>
       </div>
