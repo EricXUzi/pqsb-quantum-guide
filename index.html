@@ -1168,7 +1168,7 @@
           </div>
           <h3>3. 随时可「进出」，也能终身不碰钱包</h3>
           <p>
-            铭文在箱子里时，<strong>Unisat/Xverse 钱包看不见，也不能挂单卖</strong>。以后你想转给别人：发到对方的 PQSB 金库就一直保持抗量子；发回普通地址，它就立刻变回普通铭文，正常上市场卖！
+            铭文在箱子里时<strong>链上公开可见</strong>（Ordinals 浏览器查金库地址就能看到），只是 UniSat/Xverse 插件默认不把外部 P2WSH 地址列进资产页。<strong>理论上可通过原子交换实现金库直卖</strong>（Ord Dropz 正在开发 Vault-to-Vault 交易），只是目前 Magic Eden 等主流市场暂不支持直挂——现阶段想上主流市场卖，发回普通地址即可立刻变回普通铭文！
           </p>
           <div class="tag-row">
             <span class="pill pill-blue">支持箱转箱</span>
@@ -1543,11 +1543,11 @@
 
         <div class="risk-card is-warn">
           <div class="risk-head">
-            <h3>5. 钱包里看不见，市场上也挂不了单</h3>
+            <h3>5. 链上可见，但普通钱包默认不显示、主流市场暂未支持直挂</h3>
             <span class="pill pill-btc">流动性注意</span>
           </div>
-          <p>在金库里期间，Unisat/Xverse/OKX 不会显示它，Magic Eden 等市场也无法直接挂单售卖。</p>
-          <p class="risk-conseq">说明：它适合「长期珍藏 / 抗量子冷存 / 概念尝鲜」；要二级市场交易，需先本地跑 PQSB 转回普通钱包。</p>
+          <p>铭文在链上和 Ordinals 浏览器里随时公开可见，只是金库地址不在普通钱包助记词派生路径里，所以 UniSat/Xverse/OKX 插件不会自动列出；且现有 PQSB 脚本锁定了 <code>SIGHASH_ALL</code>，暂不能用传统单边 PSBT 直接挂上 Magic Eden / UniSat 订单簿。</p>
+          <p class="risk-conseq">说明：理论上可通过交互式原子交换或专用撮合实现「金库直接交易」（Ord Dropz 已在开发 Vault-to-Vault Trading）；在专用市场上线前，若想在主流二级市场挂单，需先本地跑 PQSB 转回普通钱包。</p>
         </div>
 
         <div class="risk-card is-warn">
